@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MyUni — Personal University Command Center</title>
-  <!-- Custom SVG Favicon Logo (Replaces default browser globe icon) -->
+  <!-- Custom SVG Favicon Logo -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%234338ca'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14L10 25l22 11 18-9v13h4V25L32 14z' fill='%23ffffff'/%3E%3Cpath d='M18 33v10c0 4.5 6.3 8 14 8s14-3.5 14-8V33l-14 7-14-7z' fill='%23c7d2fe'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,12 +46,20 @@
     html, body { height: 100%; background: var(--bg-base); color: var(--text-primary); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
     button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
     button { cursor: pointer; border: none; background: none; }
-    input, select, textarea { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 8px 11px; color: var(--text-primary); outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+    input, select, textarea { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 9px 12px; color: var(--text-primary); outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 99px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.24); }
+
+    /* Auth Screen */
+    .auth-screen { position: fixed; inset: 0; background: radial-gradient(circle at top, rgba(99, 102, 241, 0.14), transparent 55%), var(--bg-base); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 300; }
+    .auth-card { width: 100%; max-width: 410px; background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 28px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 18px; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-elevated); padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); }
+    .auth-tab { padding: 8px; border-radius: 4px; font-weight: 600; font-size: 13px; color: var(--text-secondary); transition: all 0.15s; }
+    .auth-tab.active { background: var(--accent); color: #fff; }
+    .auth-error { background: var(--danger-soft); border: 1px solid rgba(239, 68, 68, 0.3); color: #fca5a5; padding: 9px 12px; border-radius: var(--radius-sm); font-size: 12.5px; display: none; }
 
     /* Layout */
     .app-shell { display: flex; height: 100vh; overflow: hidden; }
@@ -192,7 +200,7 @@
     .week-col-head { padding: 10px; border-bottom: 1px solid var(--border-subtle); text-align: center; background: var(--bg-elevated); border-radius: var(--radius-md) var(--radius-md) 0 0; }
     .week-col-body { padding: 8px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
 
-    /* Study Hub (Clickable Course Cards + Compact Topic Rows) */
+    /* Study Hub */
     .hub-course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
     .hub-course-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 18px; cursor: pointer; transition: transform 0.15s, border-color 0.15s, background 0.15s; display: flex; flex-direction: column; gap: 10px; }
     .hub-course-card:hover { transform: translateY(-2px); border-color: var(--border-strong); background: var(--bg-elevated); }
@@ -226,7 +234,7 @@
     .drawer { width: 100%; max-width: 400px; background: var(--bg-surface); border-left: 1px solid var(--border-strong); height: 100%; display: flex; flex-direction: column; }
 
     /* Toast */
-    .toast-stack { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 200; pointer-events: none; }
+    .toast-stack { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 400; pointer-events: none; }
     .toast { background: var(--bg-elevated); border: 1px solid var(--border-strong); color: var(--text-primary); padding: 11px 15px; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); font-size: 13px; display: flex; align-items: center; gap: 9px; pointer-events: auto; }
 
     /* Filter Bar */
@@ -251,7 +259,66 @@
   </style>
 </head>
 <body>
-<div class="app-shell">
+
+<!-- Login / Sign Up Screen -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="brand-logo" style="width:40px;height:40px;border-radius:10px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3L2 8l10 5 8-4v6h2V8L12 3z" fill="#ffffff"/>
+          <path d="M6 12.5v4.5c0 2.2 2.7 4 6 4s6-1.8 6-4v-4.5l-6 3-6-3z" fill="#c7d2fe"/>
+        </svg>
+      </div>
+      <div>
+        <div style="font-size:20px;font-weight:700;letter-spacing:-0.02em;">MyUni</div>
+        <div style="font-size:12.5px;color:var(--text-secondary);">Personal University Command Center</div>
+      </div>
+    </div>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tabLoginBtn">Log In</button>
+      <button type="button" class="auth-tab" id="tabSignupBtn">Sign Up</button>
+    </div>
+
+    <div class="auth-error" id="authErrorBox"></div>
+
+    <!-- Login Form -->
+    <form id="loginForm" style="display:flex;flex-direction:column;gap:13px;">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" id="loginUsername" placeholder="Enter your username" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="padding:10px;font-weight:600;margin-top:4px;">Log In</button>
+    </form>
+
+    <!-- Sign Up Form -->
+    <form id="signupForm" style="display:none;flex-direction:column;gap:13px;">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="signupName" placeholder="e.g. Bavly" autocomplete="name" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" id="signupUsername" placeholder="Choose a unique username (no spaces)" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="signupPassword" placeholder="Create a password (min 4 characters)" autocomplete="new-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary" id="signupSubmitBtn" style="padding:10px;font-weight:600;margin-top:4px;">Create Account & Enter</button>
+    </form>
+
+    <div id="authCloudBadge" style="font-size:11.5px;color:var(--text-muted);text-align:center;"></div>
+  </div>
+</div>
+
+<!-- Main Application Shell -->
+<div class="app-shell" id="appShell" style="display:none;">
   <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
@@ -270,7 +337,11 @@
     </div>
     <nav class="sidebar-nav" id="sidebarNav"></nav>
     <div class="sidebar-footer">
-      <span class="sidebar-footer-text" style="font-size:12px;color:var(--text-muted);">Personal Academic OS</span>
+      <div class="sidebar-footer-text" style="min-width:0;overflow:hidden;">
+        <div id="sidebarUserDisplay" style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Student</div>
+        <div id="sidebarUsernameSub" style="font-size:11px;color:var(--text-muted);">@user</div>
+      </div>
+      <button class="btn btn-ghost btn-sm sidebar-footer-text" id="logoutBtn" style="color:#fca5a5;" title="Log Out">Log Out</button>
       <button class="btn btn-ghost btn-sm" id="expandSidebarBtn" title="Expand sidebar" style="display:none;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
       </button>
@@ -294,7 +365,7 @@
       <div class="topbar-right">
         <div class="sync-pill" id="syncPill" title="Database & Cache Persistence Status">
           <span class="sync-dot"></span>
-          <span id="syncText">Saved locally</span>
+          <span id="syncText">Cloud Synced</span>
         </div>
         <button class="icon-btn" id="notifBellBtn" title="Notifications">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -348,7 +419,34 @@
   'use strict';
 
   /* =========================================================
-     1. DATE (DD/MM/YYYY) & UTILITY HELPERS
+     0. AUTOMATIC SUPABASE CONFIGURATION
+  ========================================================= */
+  const SUPABASE_CONFIG = {
+    url: 'https://lftgdljbcmaegzcxllvs.supabase.co',
+    anonKey: 'sb_publishable_aQFXXm0nF_QJYdtBNB73ow_Sbxz92YQ'
+  };
+
+  function getSupabaseCreds() {
+    const cfgUrl = (SUPABASE_CONFIG.url || '').trim();
+    const cfgKey = (SUPABASE_CONFIG.anonKey || '').trim();
+    const isCodeConfigured = cfgUrl.startsWith('https://') && !cfgUrl.includes('PASTE_YOUR_') && cfgKey.length > 20 && !cfgKey.includes('PASTE_YOUR_');
+    if (isCodeConfigured) {
+      const cleanUrl = cfgUrl.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+      return { url: cleanUrl, key: cfgKey };
+    }
+    return null;
+  }
+
+  function supabaseHeaders(key, extra = {}) {
+    return {
+      'apikey': key,
+      'Authorization': `Bearer ${key}`,
+      ...extra
+    };
+  }
+
+  /* =========================================================
+     1. DATE (DD/MM/YYYY), HASHING & UTILITY HELPERS
   ========================================================= */
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -357,6 +455,24 @@
   const COURSE_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6', '#f97316', '#14b8a6'];
 
   const uid = (prefix = 'id') => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+
+  async function hashPassword(password) {
+    const str = `myuni_salt_${password}`;
+    if (window.crypto && window.crypto.subtle) {
+      const enc = new TextEncoder().encode(str);
+      const buf = await window.crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+  }
 
   function toLocalYMD(date = new Date()) {
     const y = date.getFullYear();
@@ -383,7 +499,6 @@
     return Math.round((a - b) / 86400000);
   }
 
-  // Strict DD/MM/YYYY format across the entire website
   function formatDisplayDate(ymd) {
     if (!ymd) return 'No date';
     const [y, m, d] = ymd.split('-');
@@ -397,11 +512,8 @@
     return `${d}/${m}`;
   }
 
-  // Automatic Deadline-Based Priority
   function getDeadlinePriority(task) {
-    if (task.completed) {
-      return { label: 'Completed', cls: 'badge-success', rank: 4 };
-    }
+    if (task.completed) return { label: 'Completed', cls: 'badge-success', rank: 4 };
     const diff = diffDaysYMD(task.dueDate);
     if (diff < 0) return { label: 'High (Overdue)', cls: 'badge-danger', rank: 1 };
     if (diff <= 2) return { label: 'High', cls: 'badge-danger', rank: 1 };
@@ -446,13 +558,19 @@
   }
 
   /* =========================================================
-     2. PERSISTENCE ENGINE (Local Cache + Cloud DB Sync)
+     2. AUTHENTICATION & PER-USER CLOUD/LOCAL STORAGE
   ========================================================= */
-  const STORAGE_KEY = 'myuni_state_v3';
+  const SESSION_KEY = 'myuni_active_session_v1';
+  const LOCAL_USERS_KEY = 'myuni_local_users_v1';
+  const LEGACY_STATE_KEY = 'myuni_state_v3';
+  const userStoreKey = (username) => `myuni_workspace_${username}`;
+
+  let currentSession = null; // { username, name }
+  let state = null;
   let saveTimer = null;
   let isSubmitting = false;
 
-  function buildSeedData() {
+  function buildSeedData(studentName = 'Student') {
     const today = toLocalYMD();
     const semId = 'sem_fall_2026';
     const oldSemId = 'sem_spring_2026';
@@ -545,71 +663,35 @@
         { id: 'grd_7', semesterId: semId, courseId: c4, title: 'Assembly Section Quiz', obtained: 9.5, max: 10 }
       ],
       studyHub: [
-        {
-          id: 'hub_1', semesterId: semId, courseId: c1,
-          title: 'Lecture 6: AVL Tree Rotations (LL, RR, LR, RL)',
-          linkedTaskId: '',
-          notes: 'Single right rotation for LL; left on child then right on parent for LR.',
-          studied: true, updatedAt: new Date().toISOString()
-        },
-        {
-          id: 'hub_2', semesterId: semId, courseId: c1,
-          title: 'Lecture 7: Dijkstra & A* Shortest Path',
-          linkedTaskId: '',
-          notes: 'Verify admissible heuristics and priority queue complexity.',
-          studied: false, updatedAt: new Date().toISOString()
-        },
-        {
-          id: 'hub_3', semesterId: semId, courseId: c2,
-          title: 'Mealy & Moore FSM State Reduction',
-          linkedTaskId: 'tsk_5',
-          notes: 'Derive excitation tables for D and JK flip-flops; simplify next-state equations with K-Maps.',
-          studied: false, updatedAt: new Date().toISOString()
-        },
-        {
-          id: 'hub_4', semesterId: semId, courseId: c2,
-          title: 'Latches & Flip-Flop Excitation Tables',
-          linkedTaskId: 'tsk_5',
-          notes: 'Review SR, D, JK, and T characteristic equations.',
-          studied: true, updatedAt: new Date().toISOString()
-        },
-        {
-          id: 'hub_5', semesterId: semId, courseId: c4,
-          title: '5-Stage Pipeline Hazards & Forwarding',
-          linkedTaskId: 'tsk_7',
-          notes: 'Review EX/MEM and MEM/WB forwarding paths and load-use stall bubble insertion.',
-          studied: false, updatedAt: new Date().toISOString()
-        }
+        { id: 'hub_1', semesterId: semId, courseId: c1, title: 'Lecture 6: AVL Tree Rotations (LL, RR, LR, RL)', linkedTaskId: '', notes: 'Single right rotation for LL; left on child then right on parent for LR.', studied: true, updatedAt: new Date().toISOString() },
+        { id: 'hub_2', semesterId: semId, courseId: c1, title: 'Lecture 7: Dijkstra & A* Shortest Path', linkedTaskId: '', notes: 'Verify admissible heuristics and priority queue complexity.', studied: false, updatedAt: new Date().toISOString() },
+        { id: 'hub_3', semesterId: semId, courseId: c2, title: 'Mealy & Moore FSM State Reduction', linkedTaskId: 'tsk_5', notes: 'Derive excitation tables for D and JK flip-flops; simplify next-state equations with K-Maps.', studied: false, updatedAt: new Date().toISOString() },
+        { id: 'hub_4', semesterId: semId, courseId: c2, title: 'Latches & Flip-Flop Excitation Tables', linkedTaskId: 'tsk_5', notes: 'Review SR, D, JK, and T characteristic equations.', studied: true, updatedAt: new Date().toISOString() },
+        { id: 'hub_5', semesterId: semId, courseId: c4, title: '5-Stage Pipeline Hazards & Forwarding', linkedTaskId: 'tsk_7', notes: 'Review EX/MEM and MEM/WB forwarding paths and load-use stall bubble insertion.', studied: false, updatedAt: new Date().toISOString() }
       ],
       notifications: [],
       seenNotifKeys: {},
       settings: {
-        studentName: 'Bavly',
+        studentName,
         defaultCalView: 'week',
         remind3Days: true,
         remind1Day: true,
         remindDueDate: true,
         morningSummary: true,
         eveningSummary: true,
-        supabaseUrl: '',
-        supabaseKey: '',
         lastSyncedAt: null
       }
     };
   }
 
-  let state = loadState();
+  function getLocalUsers() {
+    try { return JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '{}'); } catch (_) { return {}; }
+  }
 
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return buildSeedData();
-      const parsed = JSON.parse(raw);
-      return { ...buildSeedData(), ...parsed, settings: { ...buildSeedData().settings, ...(parsed.settings || {}) } };
-    } catch (e) {
-      console.error('Cache load failed:', e);
-      return buildSeedData();
-    }
+  function saveLocalUser(userObj) {
+    const users = getLocalUsers();
+    users[userObj.username] = userObj;
+    localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
   }
 
   function updateSyncIndicator(status, label) {
@@ -621,79 +703,291 @@
   }
 
   async function syncToSupabase() {
-    const { supabaseUrl, supabaseKey } = state.settings;
-    if (!supabaseUrl || !supabaseKey) {
+    const creds = getSupabaseCreds();
+    if (!creds || !currentSession || !state) {
       updateSyncIndicator('', 'Saved locally');
       return;
     }
     updateSyncIndicator('saving', 'Syncing DB...');
     try {
-      const cleanUrl = supabaseUrl.replace(/\/+$/, '');
-      const res = await fetch(`${cleanUrl}/rest/v1/myuni_store?on_conflict=id`, {
+      const res = await fetch(`${creds.url}/rest/v1/myuni_store?on_conflict=id`, {
         method: 'POST',
-        headers: {
-          'apikey': supabaseKey,
-          'Authorization': `Bearer ${supabaseKey}`,
+        headers: supabaseHeaders(creds.key, {
           'Content-Type': 'application/json',
           'Prefer': 'resolution=merge-duplicates,return=minimal'
-        },
+        }),
         body: JSON.stringify([{
-          id: 'primary_user',
+          id: currentSession.username,
           payload: state,
           updated_at: new Date().toISOString()
         }])
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.settings.lastSyncedAt = new Date().toISOString();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(userStoreKey(currentSession.username), JSON.stringify(state));
       updateSyncIndicator('', 'Cloud Synced');
     } catch (err) {
       console.error('Supabase sync error:', err);
       updateSyncIndicator('error', 'DB Sync Error');
-      toast('Saved locally, but cloud database sync failed. Check Settings.', 'error');
     }
   }
 
-  async function pullFromSupabase() {
-    const { supabaseUrl, supabaseKey } = state.settings;
-    if (!supabaseUrl || !supabaseKey) return;
+  async function pullFromSupabaseForUser(username) {
+    const creds = getSupabaseCreds();
+    if (!creds) return null;
     updateSyncIndicator('saving', 'Loading DB...');
     try {
-      const cleanUrl = supabaseUrl.replace(/\/+$/, '');
-      const res = await fetch(`${cleanUrl}/rest/v1/myuni_store?id=eq.primary_user&select=payload`, {
-        headers: { 'apikey': supabaseKey, 'Authorization': `Bearer ${supabaseKey}` }
+      const res = await fetch(`${creds.url}/rest/v1/myuni_store?id=eq.${encodeURIComponent(username)}&select=payload`, {
+        headers: supabaseHeaders(creds.key)
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const rows = await res.json();
+      updateSyncIndicator('', 'Cloud Synced');
       if (rows && rows[0] && rows[0].payload) {
-        const currentCfg = { supabaseUrl, supabaseKey };
-        state = { ...state, ...rows[0].payload, settings: { ...rows[0].payload.settings, ...currentCfg } };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        updateSyncIndicator('', 'Cloud Synced');
-        renderAll();
-      } else {
-        await syncToSupabase();
+        return rows[0].payload;
       }
+      return null;
     } catch (err) {
       console.error('Supabase pull error:', err);
       updateSyncIndicator('error', 'DB Offline');
+      return null;
     }
   }
 
   function saveState(immediateCloud = false) {
+    if (!currentSession || !state) return;
     generateNotifications();
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(userStoreKey(currentSession.username), JSON.stringify(state));
     } catch (e) {
       toast('Browser storage quota exceeded!', 'error');
     }
-    if (state.settings.supabaseUrl && state.settings.supabaseKey) {
+    if (getSupabaseCreds()) {
       updateSyncIndicator('saving', 'Saving...');
       clearTimeout(saveTimer);
       saveTimer = setTimeout(syncToSupabase, immediateCloud ? 50 : 600);
     } else {
       updateSyncIndicator('', 'Saved locally');
     }
+  }
+
+  async function enterWorkspace(session, initialOverrideState = null) {
+    currentSession = session;
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+
+    document.getElementById('sidebarUserDisplay').textContent = session.name;
+    document.getElementById('sidebarUsernameSub').textContent = `@${session.username}`;
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('appShell').style.display = 'flex';
+
+    let loaded = initialOverrideState;
+    if (!loaded) {
+      try {
+        const raw = localStorage.getItem(userStoreKey(session.username));
+        if (raw) loaded = JSON.parse(raw);
+      } catch (_) {}
+    }
+
+    const base = buildSeedData(session.name);
+    state = loaded
+      ? { ...base, ...loaded, settings: { ...base.settings, ...(loaded.settings || {}), studentName: loaded.settings?.studentName || session.name } }
+      : base;
+
+    calView = state.settings.defaultCalView || 'week';
+    renderAll();
+
+    if (getSupabaseCreds()) {
+      const cloudPayload = await pullFromSupabaseForUser(session.username);
+      if (cloudPayload) {
+        state = { ...base, ...cloudPayload, settings: { ...base.settings, ...(cloudPayload.settings || {}) } };
+        localStorage.setItem(userStoreKey(session.username), JSON.stringify(state));
+        calView = state.settings.defaultCalView || 'week';
+        renderAll();
+      } else {
+        await syncToSupabase();
+      }
+    }
+  }
+
+  function logoutUser() {
+    localStorage.removeItem(SESSION_KEY);
+    currentSession = null;
+    state = null;
+    document.getElementById('appShell').style.display = 'none';
+    document.getElementById('authScreen').style.display = 'flex';
+    document.getElementById('loginPassword').value = '';
+    showAuthError('');
+    toast('Logged out');
+  }
+
+  function showAuthError(msg) {
+    const box = document.getElementById('authErrorBox');
+    if (!msg) {
+      box.style.display = 'none';
+      box.textContent = '';
+    } else {
+      box.style.display = 'block';
+      box.textContent = msg;
+    }
+  }
+
+  function setupAuthHandlers() {
+    const tabLogin = document.getElementById('tabLoginBtn');
+    const tabSignup = document.getElementById('tabSignupBtn');
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+    const badge = document.getElementById('authCloudBadge');
+
+    const creds = getSupabaseCreds();
+    badge.innerHTML = creds
+      ? `<span style="color:#6ee7b7;">● Connected to Supabase Cloud Database</span>`
+      : `<span>● Local Browser Mode</span>`;
+
+    tabLogin.onclick = () => {
+      tabLogin.classList.add('active');
+      tabSignup.classList.remove('active');
+      loginForm.style.display = 'flex';
+      signupForm.style.display = 'none';
+      showAuthError('');
+    };
+
+    tabSignup.onclick = () => {
+      tabSignup.classList.add('active');
+      tabLogin.classList.remove('active');
+      signupForm.style.display = 'flex';
+      loginForm.style.display = 'none';
+      showAuthError('');
+    };
+
+    // Handle Sign Up (Name + Username + Password)
+    signupForm.onsubmit = async (e) => {
+      e.preventDefault();
+      showAuthError('');
+      const name = document.getElementById('signupName').value.trim();
+      const username = document.getElementById('signupUsername').value.trim().toLowerCase();
+      const password = document.getElementById('signupPassword').value;
+
+      if (!name) return showAuthError('Please enter your name.');
+      if (!username || username.length < 3 || /\s/.test(username)) {
+        return showAuthError('Username must be at least 3 characters with no spaces.');
+      }
+      if (!password || password.length < 4) {
+        return showAuthError('Password must be at least 4 characters.');
+      }
+
+      const btn = document.getElementById('signupSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Creating account...';
+
+      try {
+        const pwHash = await hashPassword(password);
+        const creds = getSupabaseCreds();
+        const localUsers = getLocalUsers();
+
+        if (creds) {
+          const checkRes = await fetch(`${creds.url}/rest/v1/myuni_users?username=eq.${encodeURIComponent(username)}&select=username`, {
+            headers: supabaseHeaders(creds.key)
+          });
+          if (!checkRes.ok) {
+            throw new Error(`Database error (${checkRes.status}). Make sure you ran the SQL table setup query in Supabase SQL Editor.`);
+          }
+          const existingRows = await checkRes.json();
+          if (existingRows && existingRows.length > 0) {
+            throw new Error('That username is already taken. Please log in or choose another username.');
+          }
+
+          const insRes = await fetch(`${creds.url}/rest/v1/myuni_users`, {
+            method: 'POST',
+            headers: supabaseHeaders(creds.key, {
+              'Content-Type': 'application/json',
+              'Prefer': 'return=minimal'
+            }),
+            body: JSON.stringify([{ username, name, password_hash: pwHash }])
+          });
+          if (!insRes.ok) throw new Error(`Failed to register account in Supabase (${insRes.status}).`);
+        } else if (localUsers[username]) {
+          throw new Error('That username already exists on this browser. Please log in.');
+        }
+
+        saveLocalUser({ username, name, password_hash: pwHash });
+
+        // Migrate any pre-existing data from before accounts were added so nothing is lost
+        let migratedData = null;
+        try {
+          const legacyRaw = localStorage.getItem(LEGACY_STATE_KEY);
+          if (legacyRaw && !localStorage.getItem(`${LEGACY_STATE_KEY}_migrated`)) {
+            migratedData = JSON.parse(legacyRaw);
+            migratedData.settings = { ...(migratedData.settings || {}), studentName: name };
+            localStorage.setItem(`${LEGACY_STATE_KEY}_migrated`, 'true');
+          }
+        } catch (_) {}
+
+        toast(`Welcome, ${name}! Account created.`, 'success');
+        await enterWorkspace({ username, name }, migratedData);
+      } catch (err) {
+        showAuthError(err.message || 'Sign up failed.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Create Account & Enter';
+      }
+    };
+
+    // Handle Log In (Username + Password)
+    loginForm.onsubmit = async (e) => {
+      e.preventDefault();
+      showAuthError('');
+      const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+
+      if (!username || !password) return showAuthError('Enter both username and password.');
+
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Logging in...';
+
+      try {
+        const pwHash = await hashPassword(password);
+        const creds = getSupabaseCreds();
+        const localUsers = getLocalUsers();
+        let matchedUser = null;
+
+        if (creds) {
+          const res = await fetch(`${creds.url}/rest/v1/myuni_users?username=eq.${encodeURIComponent(username)}&select=username,name,password_hash`, {
+            headers: supabaseHeaders(creds.key)
+          });
+          if (!res.ok) {
+            throw new Error(`Database error (${res.status}). Make sure you ran the SQL table setup query in Supabase SQL Editor.`);
+          }
+          const rows = await res.json();
+          if (rows && rows.length > 0) {
+            if (rows[0].password_hash !== pwHash) {
+              throw new Error('Incorrect password.');
+            }
+            matchedUser = { username: rows[0].username, name: rows[0].name };
+            saveLocalUser(rows[0]);
+          }
+        }
+
+        if (!matchedUser && localUsers[username]) {
+          if (localUsers[username].password_hash !== pwHash) {
+            throw new Error('Incorrect password.');
+          }
+          matchedUser = { username: localUsers[username].username, name: localUsers[username].name };
+        }
+
+        if (!matchedUser) {
+          throw new Error('Account not found. Click "Sign Up" above to create your account.');
+        }
+
+        toast(`Welcome back, ${matchedUser.name}!`, 'success');
+        await enterWorkspace(matchedUser);
+      } catch (err) {
+        showAuthError(err.message || 'Login failed.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Log In';
+      }
+    };
   }
 
   /* =========================================================
@@ -726,7 +1020,6 @@
     return parity === (slot.weekParity || 'odd');
   }
 
-  // Dedicated helper for Course Lectures, Sections & Labs (used by Dashboard Today widget & Weekly Timetable modal)
   function getCourseClassesForDate(ymd) {
     const classes = [];
     semCourses().forEach(c => {
@@ -756,11 +1049,9 @@
     return classes.sort((a, b) => timeToMins(a.startTime) - timeToMins(b.startTime));
   }
 
-  // Main Calendar Events: ONLY Tasks, Personal Events, and Study Hub / Study Sessions (NO Lectures, Sections, or Labs)
   function getCalendarEventsForDate(ymd) {
     const results = [];
 
-    // 1. Explicit Calendar Events (Personal, Study Hub slots, Study Sessions)
     semEvents().forEach(ev => {
       if (ev.date === ymd) {
         const c = getCourse(ev.courseId);
@@ -772,7 +1063,6 @@
       }
     });
 
-    // 2. Tasks Due on this Date (Homework, Assignment, Project, Quiz, Midterm, Final)
     semTasks().forEach(t => {
       if (t.dueDate === ymd) {
         const c = getCourse(t.courseId);
@@ -818,7 +1108,6 @@
     return conflicts;
   }
 
-  // Deterministic Smart Study Scheduler (Avoids both classes and personal events)
   function generateSmartStudySuggestions(targetDate = toLocalYMD()) {
     const busyItems = [
       ...getCourseClassesForDate(targetDate),
@@ -889,6 +1178,7 @@
   }
 
   function generateNotifications() {
+    if (!state) return;
     const today = toLocalYMD();
     const hour = new Date().getHours();
     const cfg = state.settings;
@@ -926,7 +1216,7 @@
      5. NAVIGATION & SHELL RENDERING
   ========================================================= */
   let currentRoute = 'dashboard';
-  let calView = state.settings.defaultCalView || 'week';
+  let calView = 'week';
   let calCursor = toLocalYMD();
   let selectedHubCourseId = null;
   let taskFilters = { search: '', course: 'ALL', type: 'ALL', priority: 'ALL', status: 'ALL', sort: 'dueDate' };
@@ -939,7 +1229,7 @@
     { id: 'grades', label: 'Grades', icon: '<path d="M18 20V10M12 20V4M6 20v-6"/>' },
     { id: 'studyhub', label: 'Study Hub', icon: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>' },
     { id: 'exams', label: 'Exam Planner', icon: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>' },
-    { id: 'settings', label: 'Settings', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
+    { id: 'settings', label: 'Settings', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
   ];
 
   function renderNav() {
@@ -982,6 +1272,7 @@
   }
 
   function renderAll() {
+    if (!state) return;
     generateNotifications();
     renderNav();
     renderTopbar();
@@ -1008,7 +1299,6 @@
     const overdueTasks = tasks.filter(t => isTaskOverdue(t));
     const todaysTasks = tasks.filter(t => t.dueDate === today);
 
-    // Active Assignments & Projects ONLY (no total, no completed)
     const activeAssignments = tasks.filter(t => t.type === 'Assignment' && !t.completed).length;
     const activeProjects = tasks.filter(t => t.type === 'Project' && !t.completed).length;
     const activeAssignProjCount = activeAssignments + activeProjects;
@@ -1029,7 +1319,6 @@
     const todaysClasses = getCourseClassesForDate(today);
     const studySuggestions = generateSmartStudySuggestions(today);
 
-    // Build TWO WEEKS (Current Week Sun-Sat + Next Week Sun-Sat) — Tasks, Personal & Study Hub dots only
     const now = parseLocalYMD(today);
     const sunday = new Date(now);
     sunday.setDate(now.getDate() - now.getDay());
@@ -1047,7 +1336,7 @@
     el.innerHTML = `
       <div class="page-header">
         <div>
-          <h1 class="page-title">Welcome back, ${esc(state.settings.studentName || 'Student')}</h1>
+          <h1 class="page-title">Welcome back, ${esc(state.settings.studentName || currentSession?.name || 'Student')}</h1>
           <p class="page-subtitle">${DAYS[new Date().getDay()]}, ${formatDisplayDate(today)} • <strong>${esc(activeSemester()?.name || '')}</strong></p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1065,7 +1354,6 @@
         </div>
       ` : ''}
 
-      <!-- Top 3 Summary Cards -->
       <div class="dash-stats">
         <div class="stat-card">
           <div class="stat-label">Today's Classes & Tasks</div>
@@ -1084,7 +1372,6 @@
         </div>
       </div>
 
-      <!-- Two-Week Calendar Preview -->
       <div class="card" style="margin-bottom:16px;">
         <div class="card-header">
           <div class="card-title">Two-Week Deadlines & Events Preview</div>
@@ -1123,7 +1410,6 @@
       </div>
 
       <div class="dash-grid">
-        <!-- Left 8 Cols -->
         <div class="col-span-8" style="display:flex;flex-direction:column;gap:16px;">
           ${overdueTasks.length > 0 ? `
             <div class="card" style="border-color:rgba(239,68,68,0.35);">
@@ -1137,7 +1423,6 @@
             </div>
           ` : ''}
 
-          <!-- Today's Tasks -->
           <div class="card">
             <div class="card-header">
               <div class="card-title">Today's Tasks (${todaysTasks.length})</div>
@@ -1147,7 +1432,6 @@
               : `<div class="empty-state">No tasks due today (${formatDisplayDate(today)}).</div>`}
           </div>
 
-          <!-- Upcoming Deadlines -->
           <div class="card">
             <div class="card-header">
               <div class="card-title">Upcoming Deadlines</div>
@@ -1157,7 +1441,6 @@
               : `<div class="empty-state">No upcoming deadlines in this semester.</div>`}
           </div>
 
-          <!-- Upcoming Projects -->
           <div class="card">
             <div class="card-header">
               <div class="card-title">Upcoming Projects (${upcomingProjects.length})</div>
@@ -1168,9 +1451,7 @@
           </div>
         </div>
 
-        <!-- Right 4 Cols -->
         <div class="col-span-4" style="display:flex;flex-direction:column;gap:16px;">
-          <!-- Today's Lectures, Sections & Labs -->
           <div class="card">
             <div class="card-header">
               <div class="card-title">Today's Lectures, Sections & Labs</div>
@@ -1193,7 +1474,6 @@
             ` : `<div class="empty-state">No lectures, sections, or labs scheduled for today.</div>`}
           </div>
 
-          <!-- Upcoming Midterms, Finals & Quizzes -->
           <div class="card">
             <div class="card-header">
               <div class="card-title">Upcoming Exams & Quizzes</div>
@@ -1219,7 +1499,6 @@
             ` : `<div class="empty-state">No upcoming midterms, finals, or quizzes.</div>`}
           </div>
 
-          <!-- Today's Suggested Study Schedule -->
           <div class="card">
             <div class="card-header">
               <div class="card-title">Today's Suggested Study Blocks</div>
@@ -1337,7 +1616,7 @@
   }
 
   /* =========================================================
-     8. TASKS VIEW (Shows Course Name under Course)
+     8. TASKS VIEW
   ========================================================= */
   function renderTasks(el) {
     const courses = semCourses();
@@ -1634,7 +1913,6 @@
     document.getElementById('weeklyTimetableIconBtn').onclick = () => openWeeklyClassScheduleModal();
   }
 
-  // Modal showing ONLY the Weekly Schedule of Lectures, Sections & Labs
   function openWeeklyClassScheduleModal() {
     const byDay = DAYS.map(dayName => {
       const items = [];
@@ -1690,7 +1968,7 @@
   }
 
   /* =========================================================
-     10. GRADE TRACKING VIEW (Summary cards removed; Course Name used)
+     10. GRADE TRACKING VIEW
   ========================================================= */
   function computeCourseGrade(course) {
     const items = semGrades().filter(g => g.courseId === course.id);
@@ -1724,7 +2002,6 @@
         <button class="btn btn-primary" onclick="window.MyUni.openGradeModal()">+ Add Assessment Mark</button>
       </div>
 
-      <!-- Course Comparison Bar -->
       ${courses.length ? `
         <div class="card" style="margin-bottom:18px;">
           <div class="card-header"><div class="card-title">Course Marks Progress (Out of 100)</div></div>
@@ -1746,7 +2023,6 @@
         </div>
       ` : ''}
 
-      <!-- Per-Course Breakdown -->
       <div style="display:flex;flex-direction:column;gap:16px;">
         ${summaries.map(s => `
           <div class="card">
@@ -1793,13 +2069,12 @@
   }
 
   /* =========================================================
-     11. STUDY HUB VIEW (Clickable Course Cards + Compact Topic Rows)
+     11. STUDY HUB VIEW
   ========================================================= */
   function renderStudyHub(el) {
     const courses = semCourses();
     const activeCourse = selectedHubCourseId ? getCourse(selectedHubCourseId) : null;
 
-    // View 1: Course Selection Grid (Topics are hidden until a course is clicked)
     if (!activeCourse) {
       el.innerHTML = `
         <div class="page-header">
@@ -1832,7 +2107,6 @@
       return;
     }
 
-    // View 2: Inside Selected Course (Compact single-line topic rows)
     const items = semStudyHub().filter(h => h.courseId === activeCourse.id);
     const studiedCount = items.filter(h => h.studied).length;
 
@@ -1881,7 +2155,7 @@
   }
 
   /* =========================================================
-     12. EXAM PLANNER VIEW (Midterm, Final & Quiz — Linked from Study Hub)
+     12. EXAM PLANNER VIEW
   ========================================================= */
   function renderExamPlanner(el) {
     const exams = semTasks()
@@ -1963,24 +2237,19 @@
   }
 
   /* =========================================================
-     13. SETTINGS VIEW
+     13. SETTINGS VIEW (Account, Password, Reminders, Cloud Status)
   ========================================================= */
   function renderSettings(el) {
     const s = state.settings;
-    const sqlSnippet = `CREATE TABLE IF NOT EXISTS public.myuni_store (
-  id TEXT PRIMARY KEY,
-  payload JSONB NOT NULL,
-  updated_at TIMESTAMPTZ DEFAULT NOW()
-);
-ALTER TABLE public.myuni_store ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Single user access" ON public.myuni_store FOR ALL USING (true) WITH CHECK (true);`;
+    const creds = getSupabaseCreds();
 
     el.innerHTML = `
       <div class="page-header">
         <div>
-          <h1 class="page-title">Settings & Data Reliability</h1>
-          <p class="page-subtitle">Manage preferences, reminder rules, semester dates, and persistent cloud database sync.</p>
+          <h1 class="page-title">Settings & Account</h1>
+          <p class="page-subtitle">Signed in as <strong>${esc(currentSession?.name || '')}</strong> (@${esc(currentSession?.username || '')})</p>
         </div>
+        <button class="btn btn-danger" onclick="window.MyUni.logout()">Log Out</button>
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px;">
@@ -2000,6 +2269,20 @@ CREATE POLICY "Single user access" ON public.myuni_store FOR ALL USING (true) WI
             </select>
           </div>
           <button class="btn btn-primary" id="saveGeneralSettingsBtn">Save General Settings</button>
+        </div>
+
+        <!-- Account Security (Change Password) -->
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-title">Account & Password</div>
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input type="text" value="${esc(currentSession?.username || '')}" disabled style="opacity:0.65;">
+          </div>
+          <div class="form-group">
+            <label class="form-label">New Password</label>
+            <input type="password" id="setNewPassword" placeholder="Enter new password (min 4 chars)">
+          </div>
+          <button class="btn btn-primary" id="changePasswordBtn">Update Password</button>
         </div>
 
         <!-- Global Reminders -->
@@ -2033,35 +2316,54 @@ CREATE POLICY "Single user access" ON public.myuni_store FOR ALL USING (true) WI
           </div>
         </div>
 
-        <!-- Cloud Database (Supabase PostgreSQL) -->
+        <!-- Cloud Database Status -->
         <div class="card" style="display:flex;flex-direction:column;gap:12px;">
-          <div class="card-title">Persistent Cloud Database (Supabase PostgreSQL)</div>
-          <p style="font-size:12.5px;color:var(--text-secondary);">Local browser cache keeps MyUni instant. Connect your free Supabase project below for permanent cross-device cloud database persistence.</p>
-          <div class="form-group">
-            <label class="form-label">Supabase Project URL</label>
-            <input type="url" id="setSupaUrl" placeholder="https://your-project.supabase.co" value="${esc(s.supabaseUrl || '')}">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Supabase Anon Public Key</label>
-            <input type="password" id="setSupaKey" placeholder="eyJhbGciOi..." value="${esc(s.supabaseKey || '')}">
-          </div>
+          <div class="card-title">Cloud Sync Status (Supabase)</div>
+          <p style="font-size:13px;color:var(--text-secondary);">
+            ${creds
+              ? `Connected automatically to <strong>${esc(creds.url)}</strong>. All changes for <strong>@${esc(currentSession?.username || '')}</strong> sync automatically.`
+              : `Not connected to Supabase yet.`}
+          </p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary" id="saveDbBtn">Connect & Sync Now</button>
-            <button class="btn btn-secondary" id="copySqlBtn">Copy SQL Table Setup</button>
-            <button class="btn btn-danger" onclick="window.MyUni.confirmClearSample()">Reset / Clear Data</button>
+            ${creds ? `<button class="btn btn-primary" id="forceSyncNowBtn">Sync Now</button>` : ''}
+            <button class="btn btn-danger" onclick="window.MyUni.confirmClearSample()">Reset / Clear Workspace Data</button>
           </div>
-          <pre class="mono" style="font-size:11px;background:var(--bg-base);padding:10px;border-radius:6px;overflow-x:auto;border:1px solid var(--border-subtle);color:var(--text-secondary);">${esc(sqlSnippet)}</pre>
         </div>
       </div>
     `;
 
     document.getElementById('saveGeneralSettingsBtn').onclick = () => {
-      state.settings.studentName = document.getElementById('setStudentName').value.trim() || 'Student';
+      const newName = document.getElementById('setStudentName').value.trim() || 'Student';
+      state.settings.studentName = newName;
       state.settings.defaultCalView = document.getElementById('setCalView').value;
       calView = state.settings.defaultCalView;
+      currentSession.name = newName;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+      document.getElementById('sidebarUserDisplay').textContent = newName;
       saveState();
       renderAll();
       toast('General settings saved', 'success');
+    };
+
+    document.getElementById('changePasswordBtn').onclick = async () => {
+      const newPw = document.getElementById('setNewPassword').value;
+      if (!newPw || newPw.length < 4) return toast('Password must be at least 4 characters.', 'error');
+      const pwHash = await hashPassword(newPw);
+      const creds = getSupabaseCreds();
+      if (creds) {
+        const res = await fetch(`${creds.url}/rest/v1/myuni_users?username=eq.${encodeURIComponent(currentSession.username)}`, {
+          method: 'PATCH',
+          headers: supabaseHeaders(creds.key, {
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          }),
+          body: JSON.stringify({ password_hash: pwHash })
+        });
+        if (!res.ok) return toast('Failed to update password in Supabase.', 'error');
+      }
+      saveLocalUser({ username: currentSession.username, name: currentSession.name, password_hash: pwHash });
+      document.getElementById('setNewPassword').value = '';
+      toast('Password updated successfully', 'success');
     };
 
     document.getElementById('saveReminderSettingsBtn').onclick = () => {
@@ -2074,26 +2376,17 @@ CREATE POLICY "Single user access" ON public.myuni_store FOR ALL USING (true) WI
       toast('Reminder preferences updated', 'success');
     };
 
-    document.getElementById('saveDbBtn').onclick = async () => {
-      state.settings.supabaseUrl = document.getElementById('setSupaUrl').value.trim();
-      state.settings.supabaseKey = document.getElementById('setSupaKey').value.trim();
-      saveState(true);
-      if (state.settings.supabaseUrl && state.settings.supabaseKey) {
-        await pullFromSupabase();
-        toast('Database connected and synchronized', 'success');
-      } else {
-        toast('Cleared cloud credentials; using local storage', 'info');
-      }
-    };
-
-    document.getElementById('copySqlBtn').onclick = () => {
-      navigator.clipboard?.writeText(sqlSnippet);
-      toast('SQL setup script copied to clipboard', 'success');
-    };
+    const forceBtn = document.getElementById('forceSyncNowBtn');
+    if (forceBtn) {
+      forceBtn.onclick = async () => {
+        await syncToSupabase();
+        toast('Workspace synced to Supabase', 'success');
+      };
+    }
   }
 
   /* =========================================================
-     14. MODALS (CRUD, Study Hub Simple Add, Date-Only Slot, Search)
+     14. MODALS (CRUD, Study Hub, Date-Only Slot, Search)
   ========================================================= */
   function openModal({ title, bodyHTML, footerHTML, large = false }) {
     const box = document.getElementById('modalBox');
@@ -2349,7 +2642,7 @@ CREATE POLICY "Single user access" ON public.myuni_store FOR ALL USING (true) WI
           </div>
         </div>
         <div style="margin-top:8px;">
-          <div class="form-label" style="margin-bottom:6px;">Existing Semesters (Click Edit to modify dates or name)</div>
+          <div class="form-label" style="margin-bottom:6px;">Existing Semesters</div>
           <div class="item-list">
             ${state.semesters.map(s => `
               <div class="task-row">
@@ -2428,7 +2721,6 @@ CREATE POLICY "Single user access" ON public.myuni_store FOR ALL USING (true) WI
     };
   }
 
-  // Simplified Study Hub Modal: Lecture Name + Optional Link to Quiz / Midterm / Final (No Category field)
   function openStudyHubModal(preset = {}) {
     const existing = preset.id ? state.studyHub.find(h => h.id === preset.id) : null;
     const item = existing || {
@@ -2511,7 +2803,6 @@ CREATE POLICY "Single user access" ON public.myuni_store FOR ALL USING (true) WI
     };
   }
 
-  // Grade Modal (Title + Obtained + Max out of 100)
   function openGradeModal(preset = {}) {
     const existing = preset.id ? state.grades.find(g => g.id === preset.id) : null;
     const g = existing || { courseId: preset.courseId || semCourses()[0]?.id || '', title: '', obtained: '', max: 20 };
@@ -2810,7 +3101,7 @@ CREATE POLICY "Single user access" ON public.myuni_store FOR ALL USING (true) WI
   }
 
   /* =========================================================
-     15. NOTIFICATION DRAWER (With Individual & Bulk Delete)
+     15. NOTIFICATION DRAWER & PUBLIC API
   ========================================================= */
   function renderNotificationDrawer() {
     const list = document.getElementById('notifDrawerList');
@@ -2834,6 +3125,7 @@ CREATE POLICY "Single user access" ON public.myuni_store FOR ALL USING (true) WI
 
   window.MyUni = {
     go: (route) => { currentRoute = route; if (route === 'studyhub') selectedHubCourseId = null; renderAll(); },
+    logout: logoutUser,
     closeModal,
     openTaskModal,
     openCourseModal,
@@ -2962,7 +3254,6 @@ CREATE POLICY "Single user access" ON public.myuni_store FOR ALL USING (true) WI
       });
     },
 
-    // Date-Only Calendar Slot Picker for Study Hub Topics
     scheduleHubSession: (id) => {
       const h = state.studyHub.find(x => x.id === id);
       if (!h) return;
@@ -3106,6 +3397,7 @@ CREATE POLICY "Single user access" ON public.myuni_store FOR ALL USING (true) WI
   document.getElementById('mobileMenuBtn').onclick = () => {
     document.getElementById('sidebar').classList.toggle('mobile-open');
   };
+  document.getElementById('logoutBtn').onclick = logoutUser;
   document.getElementById('quickAddTaskBtn').onclick = () => openTaskModal();
   document.getElementById('globalSearchBtn').onclick = () => openGlobalSearch();
   document.getElementById('closeModalBtn').onclick = closeModal;
@@ -3132,6 +3424,7 @@ CREATE POLICY "Single user access" ON public.myuni_store FOR ALL USING (true) WI
   };
 
   document.addEventListener('keydown', (e) => {
+    if (!currentSession) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       openGlobalSearch();
@@ -3142,8 +3435,14 @@ CREATE POLICY "Single user access" ON public.myuni_store FOR ALL USING (true) WI
     }
   });
 
-  renderAll();
-  if (state.settings.supabaseUrl && state.settings.supabaseKey) pullFromSupabase();
+  // Initialize Auth & Resume Existing Session if Logged In
+  setupAuthHandlers();
+  try {
+    const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    if (savedSession && savedSession.username) {
+      enterWorkspace(savedSession);
+    }
+  } catch (_) {}
 })();
 </script>
 </body>
